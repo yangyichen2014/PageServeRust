@@ -89,7 +89,7 @@ cargo build --release
 - **端口被占用？** 界面会提示端口不可用，更换端口即可。
 - **FRP 连不上？** 查看「访问日志」中的 `[frpc]` 输出，检查令牌、FRP 服务商后台的隧道配置（本地地址应为 `127.0.0.1`、本地端口与界面中设置的端口一致）。
 - **exe 旁边多出一个 `PageServe.exe.WebView2` 文件夹？** 这是 WebView2 的数据缓存目录，可以忽略，也可在关闭程序后删除（下次启动会重新生成）。
-- **提示缺少 WebView2？** 程序依赖系统自带的 Microsoft Edge WebView2 Runtime，Windows 10/11 一般已预装；若缺失可从微软[官网安装](https://developer.microsoft.com/zh-cn/microsoft-edge/webview2/)Evergreen Runtime。
+- **提示缺少 WebView2？** 程序依赖系统自带的 Microsoft Edge WebView2 Runtime，Windows 10/11 一般已预装；若缺失可从[微软官网](https://developer.microsoft.com/zh-cn/microsoft-edge/webview2/)安装Evergreen Runtime。
 - **日志区太小？** 日志在卡片内部滚动并自动定位到最新一条；也可以拖动窗口边缘放大。
 
 ## 说明
