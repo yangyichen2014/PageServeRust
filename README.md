@@ -80,12 +80,7 @@ cargo build --release
 ├── assets/
 │   ├── app.ico               # 应用图标
 │   └── screenshot.jpg        # 界面截图
-├── serve.py                  # 早期 Python 版（命令行）
-├── serve_gui.py              # 早期 Python 版（tkinter 界面）
-├── serve.cmd                 # 早期 Python 版启动脚本
-├── FRP/                      # 运行时自动创建，放置你自己的 frpc.exe（已被 .gitignore 忽略）
-├── README.md
-└── RELEASE_NOTES.md
+└── README.md
 ```
 
 ## 常见问题
