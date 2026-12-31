@@ -62,7 +62,6 @@ cargo build --release
 
 ```text
 .
-├── PageServe.exe             # 发布用可执行文件（Windows x64，约 0.64 MB）
 ├── rust/                     # Rust 源码
 │   ├── Cargo.toml
 │   ├── Cargo.lock
