@@ -1,0 +1,12 @@
+# Rust build output
+/rust/target/
+/target/
+
+# Runtime folders created next to the exe
+/FRP/
+/rust/FRP/
+*.WebView2/
+
+# Python
+__pycache__/
+*.pyc
