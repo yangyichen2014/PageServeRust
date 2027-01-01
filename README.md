@@ -1,8 +1,8 @@
-# PageServe · 本地 HTML 预览服务器
+# PageServeRust · 本地 HTML 预览服务器
 
 一个轻量的 Windows 本地 HTML 预览工具：一键把 HTML 文件托管到 `http://127.0.0.1:端口`，可选开放局域网访问（`192.168.x.x`），并支持通过 FRP 内网穿透把页面映射到公网。
 
-使用 **Rust + 系统 WebView2** 实现，单文件 exe 仅约 **0.64 MB**，双击即用，无需安装 Python 或其他运行时。
+本仓库为 Rust 重写版（`yangyichen2014/PageServeRust`），使用 **Rust + 系统 WebView2** 实现，单文件 exe 仅约 **0.66 MB**，双击即用，无需安装 Python 或其他运行时。
 
 ![界面预览](assets/screenshot.jpg)
 
@@ -16,14 +16,14 @@
   - 支持直接填写令牌，或直接粘贴完整启动命令（如 `./frpc -t 令牌`），程序自动解析并执行 `frpc -t <令牌>`。
   - frpc 输出实时写入访问日志，面板状态显示「正在启动 → 已登录服务器 → 已连接，隧道已启动」或失败原因；停止服务 / 关闭窗口时自动结束 frpc 进程。
 - **访问日志**：记录服务启动、局域网地址、目录、HTTP 请求（按状态码着色：正常绿色、4xx 黄色、错误红色）以及 frpc 输出；日志在卡片内滚动，页面高度固定。
-- **单文件 exe**：`PageServe.exe`（约 0.64 MB），双击即用，无需安装 Python；界面与资源在编译时内嵌进 exe，不会解压临时文件。
+- **单文件 exe**：`PageServeRust.exe`（约 0.66 MB），双击即用，无需安装 Python；界面与资源在编译时内嵌进 exe，不会解压临时文件。
 - **深色界面**：自绘圆角控件，内嵌 HTML/CSS/JS 控制面板，跟随深色标题栏。
 
 ## 快速开始
 
 ### 方式一：直接运行 exe（推荐给普通用户）
 
-1. 下载 `PageServe.exe`（Release 附件）放到任意目录，例如你的网页所在文件夹。
+1. 下载 `PageServeRust.exe`（Release 附件，约 0.66 MB）放到任意目录，例如你的网页所在文件夹。
 2. 双击运行。首次启动会在 exe 旁边自动创建 `FRP` 文件夹。
 3. 点击「浏览…」选择要预览的 HTML 文件（若 exe 与 `index.html` 同目录，会自动填入）。
 4. 按需修改端口、打开「允许局域网访问」或配置 FRP。
@@ -65,6 +65,8 @@ cargo build --release
 ├── rust/                     # Rust 源码
 │   ├── Cargo.toml
 │   ├── Cargo.lock
+│   ├── build.rs              # 编译时嵌入 exe 图标资源
+│   ├── app.rc                # 图标资源脚本
 │   ├── src/
 │   │   ├── main.rs           # 窗口、WebView、IPC 与业务逻辑
 │   │   ├── server.rs         # 内置静态 HTTP 服务器
@@ -79,7 +81,11 @@ cargo build --release
 ├── assets/
 │   ├── app.ico               # 应用图标
 │   └── screenshot.jpg        # 界面截图
-└── README.md
+├── .gitignore                # 忽略构建产物、FRP/ 与 WebView2 缓存
+├── FRP/                      # 运行时自动创建，放置你自己的 frpc.exe（已被 .gitignore 忽略）
+├── LICENSE                   # MIT 开源协议
+├── README.md
+└── RELEASE_NOTES.md
 ```
 
 ## 常见问题
@@ -88,12 +94,18 @@ cargo build --release
 - **FRP 面板提示「未检测到 FRP 文件」？** 将 `frpc.exe` 放入程序目录（exe 所在目录）下的 `FRP` 文件夹后重启本程序。
 - **端口被占用？** 界面会提示端口不可用，更换端口即可。
 - **FRP 连不上？** 查看「访问日志」中的 `[frpc]` 输出，检查令牌、FRP 服务商后台的隧道配置（本地地址应为 `127.0.0.1`、本地端口与界面中设置的端口一致）。
-- **exe 旁边多出一个 `PageServe.exe.WebView2` 文件夹？** 这是 WebView2 的数据缓存目录，可以忽略，也可在关闭程序后删除（下次启动会重新生成）。
-- **提示缺少 WebView2？** 程序依赖系统自带的 Microsoft Edge WebView2 Runtime，Windows 10/11 一般已预装；若缺失可从[微软官网](https://developer.microsoft.com/zh-cn/microsoft-edge/webview2/)安装Evergreen Runtime。
+- **exe 旁边多出一个 `PageServeRust.exe.WebView2` 文件夹？** 这是 WebView2 的数据缓存目录，可以忽略，也可在关闭程序后删除（下次启动会重新生成）。
+- **提示缺少 WebView2？** 程序依赖系统自带的 Microsoft Edge WebView2 Runtime，Windows 10/11 一般已预装；若缺失可从[微软官网](https://developer.microsoft.com/zh-cn/microsoft-edge/webview2/)安装 Evergreen Runtime。
 - **日志区太小？** 日志在卡片内部滚动并自动定位到最新一条；也可以拖动窗口边缘放大。
 
 ## 说明
 
 - 本项目仅用于本地开发与预览场景，请勿用于未授权的网络访问。
 - 浏览器访问缓存已通过响应头禁用（`Cache-Control: no-store, must-revalidate`），修改 HTML 后刷新即可看到最新内容。
-- 旧版 Python 脚本（`serve.py`、`serve_gui.py`、`serve.cmd`）保留在仓库中作为参考，功能与行为以 Rust 版为准。
+- 早期 Python 版（`serve.py`、`serve_gui.py`、`serve.cmd`）位于仓库 <https://github.com/yangyichen2014/PageServe>，本仓库仅包含 Rust 版。
+
+## 开源协议
+
+本项目基于 [MIT License](LICENSE) 开源，Copyright (c) 2026 yangyichen2014。
+
+项目使用的 Rust 依赖（`tao`、`wry`、`windows-sys`、`serde_json`、`embed-resource` 等）均为 MIT / Apache-2.0 等宽松协议，与本项目兼容；仓库不包含任何 frp 二进制文件。
